@@ -12,7 +12,17 @@ import team.wardrobe.uniform.model.UniformType;
 @Table(name = "uniform_service_requests")
 public class UniformServiceRequest extends WardrobeRecord {
     public enum Action {
-        REPAIR, SIZE_CHANGE, CLEANING, RETURN
+        REPAIR("Repair"), SIZE_CHANGE("Size change"), CLEANING("Cleaning"), RETURN("Return");
+
+        private final String label;
+
+        Action(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
     }
 
     public enum Status {
