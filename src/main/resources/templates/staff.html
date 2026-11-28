@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employees &amp; allotments | Wardrobe.Team</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f3f4ee; color: #20352d; font: 1rem/1.5 system-ui, sans-serif }
+    main { max-width: 54rem; margin: auto; padding: 2rem 1rem }
+    header { font-weight: 700; color: #336348 }
+    h1, h2 { line-height: 1.15 }
+    section { background: white; padding: 1.25rem; margin-block: 1rem; border-radius: .6rem }
+    label { display: grid; gap: .25rem; margin-bottom: .8rem; font-weight: 600 }
+    input, select, textarea, button { font: inherit; padding: .6rem; border: 1px solid #84938a; border-radius: .3rem }
+    button { cursor: pointer; background: #244f3c; color: white }
+    article { border-top: 1px solid #cbd6ce; padding-block: .7rem; overflow-wrap: anywhere }
+  </style>
+</head>
+<body><main>
+  <header>Wardrobe.Team</header>
+<nav aria-label="Wardrobe navigation"><a th:href="@{/intake}">Service intake</a> · <a th:href="@{/staff}">Employees &amp; allotments</a> · <a th:href="@{/staff/orders}">Cintas orders</a></nav>
+<h1>Employees &amp; allotments</h1>
+<section><h2>Employee uniforms</h2>
+<form method="get" th:action="@{/staff}"><label>Employee ID<input name="eid" maxlength="64" th:value="${eid}" required></label><button>Look up employee</button></form>
+<p th:if="${!eid.isEmpty() and employee == null}">No employee found.</p>
+<div th:if="${employee != null}">
+<h3 th:text="|${employee.firstName} ${employee.lastName} · ${employee.department.name}|"></h3>
+<form method="post" th:action="@{/staff/issues}">
+<input type="hidden" name="employeeId" th:value="${employee.id}">
+<label>Uniform type<select name="itemId" required><option value="">Choose uniform type</option><option th:each="entry : ${items}" th:value="${entry.id}" th:text="${entry.name}"></option></select></label>
+<label>Size<input name="size" maxlength="32" required></label>
+<label>Quantity<input name="quantity" type="number" min="1" required></label>
+<label>Issue date<input name="issuedOn" type="date" th:value="${today}" required></label>
+<button>Record issue</button></form>
+<h3>Issue history</h3>
+<p th:if="${assignments.isEmpty()}">No uniforms issued.</p>
+<article th:each="a : ${assignments}"><strong th:text="|${a.quantity} × ${a.uniformType.name} · ${a.size}|"></strong>
+<p th:text="|Issued ${a.issuedOn}|"></p><p th:if="${a.returnedOn != null}" th:text="|Returned ${a.returnedOn}|"></p>
+<form th:if="${a.returnedOn == null}" method="post" th:action="@{/staff/issues/{id}/return(id=${a.id})}">
+<label>Return date<input name="returnedOn" type="date" th:min="${a.issuedOn}" th:value="${today}" required></label><button>Return all items on this issue</button></form></article></div></section><section><h2>Add employee</h2>
+<form method="post" th:action="@{/staff/employees}">
+<label>Employee ID<input name="eid" maxlength="64" required></label>
+<label>First name<input name="firstName" maxlength="100" required></label>
+<label>Last name<input name="lastName" maxlength="100" required></label>
+<label>Department<select name="departmentId" required><option value="">Choose department</option><option th:each="entry : ${departments}" th:value="${entry.id}" th:text="${entry.name}"></option></select></label>
+<button>Add employee</button></form></section><section><h2>Department allotments</h2>
+<form method="post" th:action="@{/staff/allocations}">
+<label>Department<select name="departmentId" required><option value="">Choose department</option><option th:each="entry : ${departments}" th:value="${entry.id}" th:text="${entry.name}"></option></select></label>
+<label>Uniform type<select name="itemId" required><option value="">Choose uniform type</option><option th:each="entry : ${items}" th:value="${entry.id}" th:text="${entry.name}"></option></select></label>
+<label>Allowed per employee (0 removes the allotment)<input name="quantity" type="number" min="0" required></label>
+<button>Save allotment</button></form><ul><li th:each="a : ${allocations}" th:text="|${a.department.name} · ${a.uniformType.name} · ${a.quantity}|"></li></ul></section><section><h2>Catalog setup</h2>
+<form method="post" th:action="@{/staff/departments}">
+<label>Department name<input name="name" maxlength="100" required></label>
+<button>Add department</button></form><form method="post" th:action="@{/staff/types}">
+<label>Uniform type name<input name="name" maxlength="100" required></label>
+<button>Add uniform type</button></form></section>
+</main></body></html>

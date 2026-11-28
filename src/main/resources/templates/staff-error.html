@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unable to save | Wardrobe.Team</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f3f4ee; color: #20352d; font: 1rem/1.5 system-ui, sans-serif }
+    main { max-width: 54rem; margin: auto; padding: 2rem 1rem }
+    header { font-weight: 700; color: #336348 }
+    h1, h2 { line-height: 1.15 }
+    section { background: white; padding: 1.25rem; margin-block: 1rem; border-radius: .6rem }
+    label { display: grid; gap: .25rem; margin-bottom: .8rem; font-weight: 600 }
+    input, select, textarea, button { font: inherit; padding: .6rem; border: 1px solid #84938a; border-radius: .3rem }
+    button { cursor: pointer; background: #244f3c; color: white }
+    article { border-top: 1px solid #cbd6ce; padding-block: .7rem; overflow-wrap: anywhere }
+  </style>
+</head>
+<body><main>
+  <header>Wardrobe.Team</header>
+<nav aria-label="Wardrobe navigation"><a th:href="@{/intake}">Service intake</a> · <a th:href="@{/staff}">Employees &amp; allotments</a> · <a th:href="@{/staff/orders}">Cintas orders</a></nav>
+<h1>Unable to save</h1>
+<p th:text="${message}"></p>
+</main></body></html>

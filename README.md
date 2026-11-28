@@ -15,3 +15,11 @@ Run `mvn test` with Maven and JDK 17 or later. Tests create a temporary H2 datab
 ## Staff intake
 
 Start the application with `mvn spring-boot:run` against a configured application database and open `/intake`. Spring Security requires sign-in. Configure the staff account with `SPRING_SECURITY_USER_NAME` and `SPRING_SECURITY_USER_PASSWORD`. The form uses existing employee records and active uniform types. Look up an EID (including leading zeros), record the drop-off, then mark the request complete in the queue.
+
+## Wardrobe operations
+
+Open `/staff` to create departments, uniform types and employees, set department allotments, and look up an employee's issued uniforms. Each return applies to a whole issue. Open `/staff/orders` to enter Cintas order lines and update the cumulative quantity received per line. Lines for the same order share a reference.
+
+## Railway
+
+Deploy the repository's Dockerfile with a dedicated MySQL service. Set `SPRING_DATASOURCE_URL` to a JDBC MySQL URL for the private database, and set `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` from the database service. For this initial dedicated database set `SPRING_JPA_HIBERNATE_DDL_AUTO=update` to initialize the tables. Configure persistent staff credentials as described above. The app listens on Railway's assigned `PORT`.

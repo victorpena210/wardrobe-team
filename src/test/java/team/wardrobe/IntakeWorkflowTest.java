@@ -68,4 +68,32 @@ class IntakeWorkflowTest {
         assertEquals(302, exchange(completion, csrf(queue).substring(1)).statusCode());
         assertFalse(exchange("/intake", null).body().contains("Torn seam"));
     }
+
+    @Test
+    void staffCanSetUpIssueReturnAndReceiveUniforms() throws Exception {
+        String token = csrf(exchange("/staff", null).body());
+        assertEquals(302, exchange("/staff/departments", "name=Electrical" + token).statusCode());
+        assertEquals(302, exchange("/staff/types", "name=Service+shirt" + token).statusCode());
+        String setup = exchange("/staff", null).body();
+        String department = match(setup, "value=\"([0-9]+)\">Electrical</option>");
+        String item = match(setup, "value=\"([0-9]+)\">Service shirt</option>");
+        assertEquals(302, exchange("/staff/employees", "eid=00911&firstName=Lee&lastName=Park&departmentId=" + department + token).statusCode());
+        assertEquals(302, exchange("/staff/allocations", "quantity=11&departmentId=" + department + "&itemId=" + item + token).statusCode());
+        var profile = exchange("/staff?eid=00911", null).body();
+        assertTrue(profile.contains("Electrical · Service shirt · 11"));
+        var employee = match(profile, "name=\"employeeId\" value=\"([0-9]+)\"");
+        assertEquals(302, exchange("/staff/issues", "quantity=2&size=M&issuedOn=2026-11-28&employeeId=" + employee + "&itemId=" + item + token).statusCode());
+        var history = exchange("/staff?eid=00911", null).body();
+        assertTrue(history.contains("2 × Service shirt · M"));
+        String returnPath = match(history, "action=\"(/staff/issues/[0-9]+/return)\"");
+        assertEquals(302, exchange(returnPath, "returnedOn=2026-11-29" + token).statusCode());
+        assertTrue(exchange("/staff?eid=00911", null).body().contains("Returned 2026-11-29"));
+        assertEquals(302, exchange("/staff/orders", "reference=C123&orderedOn=2026-11-28&size=M&quantity=7&itemId=" + item + token).statusCode());
+        var orders = exchange("/staff/orders", null).body();
+        var receipt = match(orders, "action=\"(/staff/orders/[0-9]+/receive)\"");
+        assertEquals(302, exchange(receipt, "received=3" + token).statusCode());
+        assertEquals(302, exchange(receipt, "received=3" + token).statusCode());
+        assertEquals(400, exchange(receipt, "received=8" + token).statusCode());
+        assertTrue(exchange("/staff/orders", null).body().contains("Received 3 · Outstanding 4"));
+    }
 }

@@ -19,6 +19,7 @@
 </head>
 <body><main>
   <header>Wardrobe.Team</header>
+<nav aria-label="Wardrobe navigation"><a th:href="@{/intake}">Service intake</a> · <a th:href="@{/staff}">Employees &amp; allotments</a> · <a th:href="@{/staff/orders}">Cintas orders</a></nav>
   <h1>Uniform service</h1>
   <p role="status" th:if="${notice}" th:text="${notice}"></p>
   <section>
