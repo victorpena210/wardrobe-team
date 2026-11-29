@@ -47,6 +47,24 @@ class IntakeWorkflowTest {
     }
 
     @Test
+    void browserLoginAfterErrorOpensIntake() throws Exception {
+        URI base = URI.create("http://localhost:" + port);
+        var body = HttpResponse.BodyHandlers.ofString();
+        client.send(HttpRequest.newBuilder(base.resolve("/error")).header("Accept", "text/html").build(), body);
+        var login = client.send(HttpRequest.newBuilder(base.resolve("/login")).build(), body);
+        var form = "username=counter&password=test-only" + csrf(login.body());
+        var response = client.send(HttpRequest.newBuilder(base.resolve("/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)).build(), body);
+        assertEquals(302, response.statusCode());
+        URI destination = base.resolve(response.headers().firstValue("location").orElseThrow());
+        assertEquals("/intake", destination.getPath());
+        var intake = client.send(HttpRequest.newBuilder(destination).build(), body);
+        assertEquals(200, intake.statusCode());
+        assertTrue(intake.body().contains("Open requests"));
+    }
+
+    @Test
     void staffCanLookUpAnEmployeeRecordADropOffAndCompleteIt() throws Exception {
         Long itemId = transactions.execute(tx -> {
             var department = new Department("Test workshop");
